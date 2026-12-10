@@ -11,7 +11,9 @@
   <p align="center">
     LDA topic modelling of 348 blockchain research papers, built from their titles, abstracts and keywords.
     <br /><br />
-    <a href="#getting-started"><strong>Get started »</strong></a>
+    <a href="https://rafsunsheikh.github.io/BT_in_IS_research_retionale_analysis/"><strong>Project page »</strong></a>
+    <br /><br />
+    <a href="#getting-started">Get started</a>
     <br /><br />
     <a href="#results">Results</a>
     &middot;
@@ -40,6 +42,8 @@
     <li><a href="#usage">Usage</a></li>
     <li><a href="#results">Results</a></li>
     <li><a href="#methodology">Methodology</a></li>
+    <li><a href="#limits">Limits</a></li>
+    <li><a href="#credits">Credits</a></li>
     <li><a href="#license">License</a></li>
     <li><a href="#contact">Contact</a></li>
   </ol>
@@ -50,6 +54,10 @@
 This project uses **Latent Dirichlet Allocation (LDA)** to find the main themes in a set of 348 research papers about **blockchain technology**. Each paper is represented by its title, abstract, author keywords and index keywords. The notebooks clean this text, train LDA topic models with Gensim, compare models with different numbers of topics using coherence scores, and show the topics with interactive and static charts.
 
 The result is a clear picture of which application areas the papers cover. For example, the 20 topic model separates topics on supply chains and traceability, healthcare information sharing, real estate transactions, and energy and emissions.
+
+Project page: https://rafsunsheikh.github.io/BT_in_IS_research_retionale_analysis/
+
+The project page shows the saved results with an interactive topic map for the 10, 20, 22 and 50 topic models, the coherence search for both notebooks, and word clouds of four topics. It is a static page in the `docs` folder with no trackers and no outside scripts.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -108,6 +116,11 @@ The notebooks were written for Google Colab, but they also run in a local Jupyte
    ```sh
    pip install numpy pandas gensim pyLDAvis wordcloud nltk matplotlib seaborn spacy openpyxl
    ```
+   On a local machine, pin the versions that Colab used when the notebooks were saved. pyLDAvis 3.4.1 fails with numpy 2 ("Object of type complex128 is not JSON serializable"), so keep numpy below 2:
+   ```sh
+   pip install "numpy==1.26.4" "scipy==1.13.1" "gensim==4.3.3" "pandas==2.2.3" "pyLDAvis==3.4.1"
+   ```
+   With these versions and Python 3.12, `DSR_in_BT_SLR_LDA.ipynb` ran from top to bottom without errors on a made-up test file of 348 rows. The real paper list was not available for that test, so its scores were not reproduced.
 3. For the PDF to text notebook, also install pdfminer.six (the notebook mentions version `20200124`)
    ```sh
    pip install "pdfminer.six==20200124"
@@ -210,6 +223,32 @@ lda_model = LDA(corpus=doc_term_matrix, id2word=dictionary, num_topics=50, rando
 * Histograms of document word counts, overall and per topic
 * Word clouds of the top 10 words for the first four topics
 * Bar charts that compare word counts with keyword weights for the first four topics
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Limits
+
+* **The paper list is not included.** `Book1.xlsx` is not in the repository, so the scores in [Results](#results) come from the outputs saved in the notebooks and cannot be recomputed without it.
+* **Saved outputs show some paper text.** A few cells show sample rows of the input file, including a small number of full abstracts. Abstracts belong to their publishers. The project page only shows derived results: topics, word weights, map positions and scores.
+* **The first topic count search has no fixed seed,** so its scores change from run to run. Coherence also differs only a little between topic counts.
+* **The model picked from the search is not always the top scorer.** In the first notebook, 13 topics scored highest (0.2706) and the 10 topic model (0.2609) is shown. In the second notebook, 48 topics scored highest (0.3171) and the 22 topic model (0.3098) is shown.
+* **Known quirks in the notebooks:**
+  * the per topic word clouds use `show_topics()`, which returns topics in no fixed order, so the panel titles do not match the Gensim topic ids
+  * the dominant topic summary table joins per paper rows with per topic counts, so its rows do not line up
+  * `log_perplexity` is called with `total_docs=305`, while the data has 348 papers
+  * one example cell uses paper number 213, so the input needs at least 214 rows
+  * the lemmatize helper refers to an `nlp` object that is never created (spaCy is imported but not used)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Credits
+
+* [Gensim][gensim-url] (LGPL 2.1) for LDA and coherence
+* [pyLDAvis][pyldavis-url] (BSD 3 clause) for the topic map layout
+* [NLTK][nltk-url] (Apache 2.0) for stopwords and WordNet
+* [WordCloud][wordcloud-url] (MIT), [pandas][pandas-url], [Matplotlib][matplotlib-url] and [seaborn][seaborn-url]
+* The `compute_coherence_values` search and the dominant topic tables follow the common Gensim LDA tutorial pattern
+* Project page fonts: Bodoni Moda and Jost, from [Fontsource](https://fontsource.org/), under the SIL Open Font License 1.1
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
